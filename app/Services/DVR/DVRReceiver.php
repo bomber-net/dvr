@@ -3,6 +3,7 @@
 namespace App\Services\DVR;
 
 use App\Models\Camera;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 
 readonly class DVRReceiver
@@ -20,7 +21,8 @@ readonly class DVRReceiver
 				while (true)
 					{
 						while (!(file_exists ($socketFile) && available_host ($cam->host))) usleep (1000);
-						Process::run ($cmd);
+						$out=Process::forever ()->run ($cmd);
+						if ($error=$out->errorOutput ()) Log::error ($error);
 					}
 			}
 	}
